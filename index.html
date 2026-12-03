@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCC Sarcopenia — Diário de Estudo</title>
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#16302b;--mut:#5b716c;--line:#d9e4e1;--pri:#0f8b78;--pri2:#0a6b5c;--ok:#1f9d55;--bad:#d64545;--warn:#c98a0a;--soft:#e3f3ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a18;--card:#172623;--ink:#e6f1ee;--mut:#9bb3ad;--line:#27403b;--pri:#2cc4aa;--pri2:#5fdcc6;--ok:#4cc27f;--bad:#ef7676;--warn:#e3b341;--soft:#1c3a35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri2);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:17px;line-height:1.3}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 11px;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2,.card h3{margin:0 0 6px;font-size:17px}
+.card h3{font-size:15px}
+.mut{color:var(--mut);font-size:14px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--pri2)}
+.btn.bad{background:var(--bad)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);z-index:9}
+nav button{background:none;border:0;padding:8px 2px 9px;font:11px inherit;font-family:inherit;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button span{font-size:19px;line-height:1.1}
+nav button.on{color:var(--pri2);font-weight:700}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--pri)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 13px;margin:8px 0;font:15px/1.4 inherit;font-family:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.13)}
+.fb{padding:10px 12px;border-radius:10px;margin-top:8px;font-size:14px;background:var(--soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font:13px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--pri)}
+details[open]>summary::before{content:"▾ "}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin-right:6px}
+.t0{background:rgba(31,157,85,.16);color:var(--ok)}
+.t1{background:rgba(201,138,10,.18);color:var(--warn)}
+.t2{background:rgba(214,69,69,.16);color:var(--bad)}
+.pg{font-size:12px;color:var(--mut)}
+.flip{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:18px;cursor:pointer}
+.flip small{display:block;margin-top:10px;color:var(--mut);font-size:13px}
+input[type=search]{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px inherit;font-family:inherit;margin-bottom:12px}
+ul.t{margin:6px 0 0;padding-left:20px}
+ul.t li{margin:3px 0}
+.tree>details>summary{font-size:16px}
+.tree details details{margin-left:14px}
+.callout{border-left:4px solid var(--warn);padding:8px 12px;background:rgba(201,138,10,.1);border-radius:0 10px 10px 0;margin:8px 0;font-size:14px}
+</style>
+<header>
+  <h1>Abordagem fisioterapêutica na sarcopenia</h1>
+  <p>Diário de estudo para a apresentação do TCC · fonte única: o PDF do trabalho</p>
+  <div class="stats"><span class="pill" id="sXp"></span><span class="pill" id="sStreak"></span><span class="pill" id="sDone"></span></div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ===== Estado ===== */
+var S={xp:0,streak:0,last:"",goal:20,done:{},wrong:[],fc:{},banca:{},best:0,answered:0,hits:0};
+try{var raw=localStorage.getItem("tcc-sarcopenia-v1");if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem("tcc-sarcopenia-v1",JSON.stringify(S));}catch(e){}}
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function touch(){var t=today();if(S.last===t)return;var y=new Date();y.setDate(y.getDate()-1);var ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=(S.last===ys)?S.streak+1:1;S.last=t;save();}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var $=function(id){return document.getElementById(id);};
+
+/* ===== CONTEUDO: Estudo (resumo por secao, com pagina do TCC) ===== */
+var ESTUDO=[
+{t:"Ficha do trabalho",pg:"capa, resumo e p. 9",b:[
+"<b>Título:</b> Abordagem fisioterapêutica na sarcopenia: estratégias para minimizar as perdas recorrentes dos efeitos deletérios do envelhecimento.",
+"<b>Autores:</b> Marcio Gusmão Custódio e Eduardo Nascimento Paixão. <b>Orientadora:</b> Profa. Juliana Máximo da Silva Campos.",
+"<b>Instituição:</b> Instituto Ensinal Brasil, Rede de Ensino Doctum (Serra, 2026), Bacharelado em Fisioterapia. Apresentado à disciplina Projeto Científico Integrado.",
+"<b>Tipo:</b> revisão de literatura, abordagem <b>qualitativa descritiva</b>, pesquisa exploratória.",
+"<b>Palavras-chave:</b> Sarcopenia, Idosos, Fisioterapia, Qualidade de vida."]},
+{t:"Objetivo e premissa",pg:"resumo; p. 9",b:[
+"<b>Premissa:</b> o crescimento demográfico expressivo da população idosa no mundo exige compreender as alterações fisiológicas do envelhecimento.",
+"<b>Objetivo:</b> revisão de literatura para ampliar o conhecimento da população sobre a sarcopenia, considerando a importância do treinamento de força e equilíbrio na prevenção e na preservação da independência funcional de idosos.",
+"<b>Tese central:</b> o declínio muscular é frequente, mas <b>não é inevitável</b>."]},
+{t:"Introdução: o cenário",pg:"p. 2–4",b:[
+"Envelhecer é natural, progressivo e multifatorial; reduz reservas funcionais e aumenta a vulnerabilidade (Rodrigues et al., 2023).",
+"<b>Senescência</b> = alterações fisiológicas próprias do envelhecimento. <b>Senilidade</b> = alterações patológicas que podem surgir ao longo do processo.",
+"<b>Sarcopenia</b> = perda progressiva e generalizada de força e massa muscular, com redução do desempenho físico. Também sofre influência de estilo de vida, doenças crônicas, estado nutricional e condições socioeconômicas (Santanello et al., 2021).",
+"Consequências: limitações nas AVD, menos autonomia, mais risco de quedas. Por isso a <b>identificação precoce</b> importa.",
+"<b>Fragilidade:</b> vulnerabilidade por redução de reservas fisiológicas; idosos classificados em <b>robustos, pré-frágeis e frágeis</b> (Souza, 2021). Sarcopenia e fragilidade são condições distintas, mas podem coexistir.",
+"Estratégia destacada: <b>treinamento de força</b> + orientação nutricional; o fisioterapeuta atua na avaliação funcional, na identificação de limitações e em estratégias individualizadas."]},
+{t:"Efeitos deletérios do envelhecimento",pg:"p. 4–5",b:[
+"Queda da capacidade para tarefas básicas: estender roupas no varal, carregar uma caixa, até escovar os dentes ou lavar o cabelo quando o idoso está muito debilitado (Chagas et al., 2022; Lordani, 2025).",
+"Idosos em atividade física constante têm menor chance de sarcopenia: exercícios mantêm músculos, aumentam massa e força (Oliveira e Vieira, 2021).",
+"Sedentarismo é uma das principais causas de problemas cardiovasculares nessa população; quanto mais ativo, maior a qualidade de vida (Chagas et al., 2022).",
+"Exercício resistido prescrito de forma corretiva e planejada pelo fisioterapeuta pode recuperar a capacidade funcional ou evitar que a perda seja acelerada.",
+"Para o exercício ser eficaz, a <b>nutrição adequada</b> também importa; avaliar a necessidade de suplementos como a <b>creatina</b> (Ataides, Neto Filho; Santos, 2022)."]},
+{t:"Prevalência e fisiopatologia",pg:"p. 5–8, Figuras 1 e 2",b:[
+"Sarcopenia: síndrome de perda progressiva e generalizada de massa e força, ligada a deficiência física, baixa qualidade de vida e morte. Fatores de risco: idade, sexo e nível de atividade física.",
+"Idosos perdem em média <b>1% a 2% de massa</b> e <b>1,5% a 5% de força muscular por ano</b> (Pontes, 2022).",
+"Prevalência (critérios EWGSOP, Pontes 2022): <b>1–29%</b> na comunidade, <b>14–33%</b> em ILPIs, cerca de <b>10%</b> em hospitalizados. No Brasil, em torno de <b>17%</b>.",
+"Estudo com <b>1.168 idosos em São Paulo</b>: 4,3% das mulheres e 5,5% dos homens. Rio Grande do Sul: 2,4%, com idosas urbanas mais afetadas; mulheres fisicamente ativas (comum na zona rural) têm menos chance (Ataides, Neto Filho; Santos, 2022).",
+"<b>Obesidade sarcopênica:</b> peso normal ou gordura aumentada com fraqueza acentuada (Rodrigues et al., 2023).",
+"Lordani (2025): entre <b>24 estudos</b>, <b>75%</b> mostraram associação significativa entre sarcopenia e redução do equilíbrio.",
+"<b>Figura 1 (Pontes):</b> causas endócrinas (corticosteroide, GH, IGF-1, disfunção tireoidiana, resistência insulínica); relacionado à idade, primária (hormônios sexuais, apoptose, disfunção mitocondrial); desuso (imobilidade e inatividade); desnutrição e má absorção; caquexia; doenças neurodegenerativas (lesão no neurônio motor).",
+"<b>Figura 2 (Rodrigues):</b> fatores hormonais, nutricionais, metabólicos e imunológicos + queda de unidades motoras e fibras → ↓ massa e ↓ força → sarcopenia → fraqueza e imobilidade → incapacidade e perda de independência. A atividade física interage nos dois sentidos."]},
+{t:"Metodologia",pg:"p. 9",b:[
+"<b>Bases:</b> SciELO, LILACS, PubMed, MedLine, BVS e Google Acadêmico; mais manuais eletrônicos da OMS, do Ministério da Saúde e da ANVISA.",
+"<b>Busca:</b> junho de 2026; artigos de <b>2021 a 2026</b>.",
+"<b>Descritores:</b> “sarcopenia em idosos”, “treinamento de força para idosos”, “exercício físico”, “sarcopenia e fisioterapia geriátrica”.",
+"<b>Inclusão:</b> artigos na íntegra, 2021–2026, português e inglês, sobre treinamento de força e equilíbrio na prevenção da sarcopenia e na manutenção da independência funcional.",
+"<b>Exclusão:</b> artigos sem texto completo e estudos anteriores a 2021 que não fossem de periódicos acadêmicos (SciELO, LILACS etc.).",
+"<b>Amostra final:</b> <b>11 artigos</b>, escolhidos por relevância; fichamentos para destacar os argumentos principais; discussão como diálogo entre as evidências."]},
+{t:"Resultados e discussão (parte 1: impacto)",pg:"p. 9–11",b:[
+"Variação ampla da prevalência conforme o contexto (Pontes, 2022).",
+"APS: Carvalho et al. (2022) e Santanello (2021) acharam forte associação entre sarcopenia e fragilidade: <b>65,0% dos frágeis eram sarcopênicos</b>, com redução da circunferência da panturrilha e lentidão na marcha.",
+"Chagas et al. (2022): sarcopenia em <b>12,7%</b> dos idosos comunitários; pior funcionamento físico e estado geral de saúde, prejuízo à função social e mais dor corporal.",
+"Carvalho (2022), Oliveira et al. (2021) e Souza (2021): prescrição individualizada de exercício estruturado, com ênfase em treino de força resistido e multimodal, para atenuar a dinapenia, preservar a força de membros inferiores e reduzir o risco de incapacidade.",
+"Rodrigues et al. (2023): idade e sedentarismo, sozinhos, não determinam quem desenvolve; atenção à obesidade sarcopênica, pois peso e aparência podem mascarar déficit de força."]},
+{t:"Resultados e discussão (parte 2: divergências)",pg:"p. 11–12",b:[
+"<b>Quedas são multifatoriais:</b> além da força, pesam deficiência visual, polifarmácia, distúrbios neurológicos e barreiras arquitetônicas em casa.",
+"<b>Intervenção:</b> parte dos estudos coloca o treino de força resistido como eixo (sentar e levantar de cadeira, agachamentos adaptados, faixas elásticas; Silva e Rodrigues Júnior, 2021).",
+"<b>Nutrição:</b> ingestão inadequada de proteína e energia compromete a resposta ao exercício; terapia nutricional vista como pré-requisito.",
+"<b>Creatina:</b> há benefícios metabólicos e hipertróficos, mas a prescrição não deve ser automática em idosos polimedicados: avaliar custos, riscos renais e patologias associadas (Oliveira et al., 2021).",
+"<b>Síntese:</b> a visão integrativa, predominante, pede abordagem multidimensional: atividade física individualizada, rigor nutricional, controle de comorbidades e adaptação ambiental."]},
+{t:"Fisioterapia na terceira idade: prática",pg:"p. 12–14",b:[
+"<b>Equilíbrio:</b> caminhada no calcanhar e na ponta dos pés; apoio em uma perna só (Oliveira, Vieira, 2022).",
+"<b>Agachamentos citados:</b> livre, frontal, sumo, búlgaro, taça, avanços e passadas, “zercher”, e uso de bola de estabilidade.",
+"<b>Prevenção de quedas:</b> avaliar risco e aplicar programas de fortalecimento e equilíbrio (Rodrigues et al., 2023).",
+"<b>Multidisciplinaridade:</b> fisioterapeutas, médicos, enfermeiros e nutricionistas, com planos integrados (Nieman et al., 2021).",
+"<b>Saúde mental:</b> força e equilíbrio ajudam também a reduzir sintomas de depressão e ansiedade (Santa-ana-tellez et al., 2021).",
+"<b>Educação do idoso:</b> orientar, motivar e capacitar para manter rotina segura e eficaz."]},
+{t:"Considerações finais",pg:"p. 14–15",b:[
+"A sarcopenia pode comprometer força, equilíbrio e atividades diárias, afetando autonomia e qualidade de vida; a perda funcional não é inevitável (sedentarismo, doenças crônicas e alimentação inadequada contribuem).",
+"Treinamento de força é estratégia importante; combinado a equilíbrio e mobilidade, ajuda nas tarefas diárias e reduz risco de quedas. O programa deve respeitar condições de saúde, limitações e objetivos de cada pessoa.",
+"Conclusão: prevenir e enfrentar a sarcopenia exige <b>cuidados contínuos e individualizados</b> (atividade física, orientação nutricional, acompanhamento das mudanças funcionais).",
+"<b>Limitação declarada:</b> número restrito de estudos; pesquisas futuras podem ampliar a análise e comparar estratégias de intervenção."]}
+];
+
+var ROTEIRO=[
+["0:00–0:30","Abertura: idosos crescem no mundo; perda muscular é frequente, mas não inevitável."],
+["0:30–1:30","Problema e objetivo: o que é sarcopenia, por que pesa na autonomia, o que a revisão quis mostrar."],
+["1:30–2:15","Método: bases, descritores, 2021–2026, critérios, 11 artigos, fichamentos."],
+["2:15–3:45","Achados: prevalência variável, ligação com fragilidade, equilíbrio e qualidade de vida; fatores (Figuras 1 e 2)."],
+["3:45–4:45","Intervenção: força, equilíbrio, nutrição e creatina com cautela, equipe multidisciplinar, individualização."],
+["4:45–5:30","Conclusão e limitação: cuidado contínuo e individualizado; nº restrito de estudos; pesquisas futuras."]];
+
+/* ===== Mapa mental ===== */
+var MAPA=[
+{t:"Contexto",c:["Envelhecimento populacional global","Processo natural, progressivo, multifatorial","Senescência (fisiológica) x senilidade (patológica)","Perda de reservas funcionais → menos autonomia"]},
+{t:"Sarcopenia",c:["Perda de massa e força + queda do desempenho","Não é inevitável","1–2% massa/ano; 1,5–5% força/ano","Prevalência: 1–29% comunidade · 14–33% ILPI · ~10% hospital · ~17% Brasil","Obesidade sarcopênica"]},
+{t:"Causas e fatores (Fig. 1 e 2)",c:["Endócrinas: corticosteroide, GH, IGF-1, tireoide, insulina","Primária: hormônios sexuais, apoptose, mitocôndria","Desuso, desnutrição/má absorção, caquexia","Neurodegenerativas (neurônio motor)","Hormonais, nutricionais, metabólicos, imunológicos → ↓ unidades motoras"]},
+{t:"Consequências",c:["Limitação em AVD e menos autonomia","Risco de quedas e menor equilíbrio (75% de 24 estudos)","Fragilidade: 65% dos frágeis eram sarcopênicos","Qualidade de vida: função física, saúde geral, função social, dor","Sedentário pós-diagnóstico: perda maior e mais rápida; pode ficar acamado"]},
+{t:"Método da revisão",c:["Qualitativa descritiva, exploratória","6 bases + manuais OMS, MS, ANVISA","Jun/2026 · 2021–2026 · PT e EN","11 artigos · fichamentos"]},
+{t:"Intervenção fisioterapêutica",c:["Treino resistido: sentar/levantar, agachamentos adaptados, faixas elásticas","Equilíbrio: calcanhar/ponta dos pés, apoio unipodal","Variações de agachamento e bola de estabilidade","Avaliação funcional e de risco de quedas","Educação do idoso e prática regular segura"]},
+{t:"Suporte nutricional",c:["Proteína e energia como pré-requisito","Creatina: benefícios x cautela","Polimedicados: custos, riscos renais, patologias associadas"]},
+{t:"Visão integrativa",c:["Atividade física individualizada","Rigor nutricional","Controle de comorbidades","Adaptação ambiental","Equipe: fisio, médico, enfermeiro, nutricionista","Quedas multifatoriais: visão, polifarmácia, neurológico, ambiente"]},
+{t:"Conclusão",c:["Cuidado contínuo e individualizado","Incentivar atividade física + orientação nutricional + acompanhar mudanças","Limitação: número restrito de estudos","Futuro: ampliar análise e comparar intervenções"]}];
+
+/* ===== Glossario (uso no TCC) ===== */
+var GLOS=[
+["Sarcopenia","Perda progressiva e generalizada de massa e força musculares com redução do desempenho físico; síndrome geriátrica ligada a incapacidade, baixa qualidade de vida e morte."],
+["Senescência","Alterações fisiológicas próprias do envelhecimento."],
+["Senilidade","Alterações patológicas que podem surgir ao longo do envelhecimento e prejudicar a funcionalidade."],
+["Síndrome da fragilidade","Maior vulnerabilidade por redução das reservas fisiológicas; maior risco de quedas, incapacidade, hospitalização."],
+["Robusto / pré-frágil / frágil","Níveis de vulnerabilidade usados para classificar idosos."],
+["Obesidade sarcopênica","Perda de massa muscular associada a aumento de gordura; peso normal com fraqueza acentuada."],
+["Dinapenia","Termo citado no TCC (seção de resultados) ligado à perda de força; o TCC não o define formalmente."],
+["EWGSOP","Critérios citados por Pontes (2022) para estimar a prevalência; o TCC não detalha os critérios."],
+["ILPI","Instituição de longa permanência para idosos; prevalência de 14–33%."],
+["APS","Atenção Primária à Saúde; contexto dos estudos de Carvalho e Santanello."],
+["Treinamento resistido","Exercício de fortalecimento (sentar/levantar, agachamentos, faixas elásticas) para ganhar ou manter força e massa."],
+["Torque muscular","Termo do resumo: estímulo do treino resistido; não é desenvolvido no corpo do texto."],
+["Dupla tarefa","Termo do resumo, junto com o sistema vestibular; não é desenvolvido no corpo do texto."],
+["Capacidade funcional","Habilidade de realizar atividades de vida diária com autonomia."],
+["AVD","Atividades de vida diária: escovar dentes, lavar cabelo, estender roupa, carregar objetos."],
+["Polifarmácia / polimedicado","Uso de vários medicamentos; exige cautela com suplementos."],
+["Creatina","Suplemento ergogênico para manter massa muscular; prescrição criteriosa em idosos (custos, riscos renais, patologias)."],
+["Recursos ergogênicos","Suplementos e recursos que visam melhorar desempenho e massa muscular."],
+["Caquexia","Uma das causas de sarcopenia na Figura 1 (Pontes)."],
+["Unidade motora","Estrutura afetada por fatores hormonais, nutricionais, metabólicos e imunológicos (Figura 2)."],
+["Apoptose","Morte celular programada, citada na causa primária (relacionada à idade) da Figura 1."],
+["IGF-1 / GH","Fatores endócrinos associados à sarcopenia na Figura 1."],
+["Circunferência da panturrilha","Indicador reduzido em idosos frágeis sarcopênicos (Carvalho; Santanello)."],
+["Marcha lenta","Lentidão na marcha, junto com panturrilha reduzida, marcou os frágeis sarcopênicos."],
+["Abordagem multidisciplinar","Fisioterapeutas, médicos, enfermeiros e nutricionistas em planos de cuidado integrados."],
+["Qualitativa descritiva","Abordagem do estudo: descreve e discute as teorias extraídas dos artigos."]];
+
+/* ===== Flashcards ===== */
+var CARDS=[
+["O que é sarcopenia segundo o TCC?","Perda progressiva e generalizada de força e massa muscular, com redução do desempenho físico."],
+["A sarcopenia é inevitável?","Não. Depende também de estilo de vida, doenças crônicas, estado nutricional e condições socioeconômicas."],
+["Senescência x senilidade","Senescência: alterações fisiológicas do envelhecer. Senilidade: alterações patológicas."],
+["Classificação de vulnerabilidade do idoso","Robustos, pré-frágeis e frágeis."],
+["Perda anual de massa e de força","Massa: 1% a 2%. Força: 1,5% a 5%."],
+["Prevalência na comunidade / ILPI / hospital","1–29% / 14–33% / ~10%."],
+["Prevalência no Brasil (Pontes)","Em torno de 17%."],
+["Lordani (2025)","24 estudos; 75% com associação significativa entre sarcopenia e redução do equilíbrio."],
+["São Paulo (1.168 idosos)","4,3% mulheres e 5,5% homens."],
+["Rio Grande do Sul","2,4%; idosas urbanas mais afetadas; ativas (rural) com menos chance."],
+["Frágeis sarcopênicos na APS","65,0% dos frágeis eram sarcopênicos; panturrilha reduzida e marcha lenta."],
+["Chagas et al. (2022)","12,7% de sarcopenia; piora funcionamento físico, saúde geral, função social e dor."],
+["Obesidade sarcopênica","Perda de massa muscular com gordura aumentada: peso normal, fraqueza acentuada."],
+["Figura 1: causas","Endócrinas, primária (idade), desuso, desnutrição/má absorção, caquexia, neurodegenerativas."],
+["Figura 2: fatores","Hormonais, nutricionais, metabólicos, imunológicos → ↓ massa e força → fraqueza/imobilidade → incapacidade."],
+["Bases pesquisadas","SciELO, LILACS, PubMed, MedLine, BVS, Google Acadêmico + manuais OMS, MS, ANVISA."],
+["Período e idiomas","2021 a 2026; português e inglês; busca em junho de 2026."],
+["Tamanho da amostra","11 artigos, escolhidos por relevância, com fichamentos."],
+["Exercícios resistidos citados","Sentar e levantar da cadeira, agachamentos adaptados, faixas elásticas."],
+["Exercícios de equilíbrio citados","Caminhada no calcanhar e na ponta dos pés; apoio em uma perna só."],
+["Agachamentos citados","Livre, frontal, sumo, búlgaro, taça, avanços/passadas, zercher, bola de estabilidade."],
+["Por que a creatina pede cautela?","Idosos polimedicados: avaliar custos, riscos renais e patologias associadas."],
+["Quedas dependem só da força?","Não: visão, polifarmácia, distúrbios neurológicos e barreiras arquitetônicas também pesam."],
+["Conclusão do TCC","Cuidado contínuo e individualizado, com atividade física, orientação nutricional e acompanhamento funcional."],
+["Limitação declarada","Número restrito de estudos."]];
+
+/* ===== Quiz: [cat, pergunta, certa, [3 erradas], explicacao] ===== */
+var Q=[
+["Método","Qual o tipo e a abordagem do TCC?","Revisão de literatura, qualitativa descritiva",["Ensaio clínico randomizado quantitativo","Estudo de coorte prospectivo","Relato de caso com intervenção"],"Seção 3: revisão de literatura com abordagem qualitativa descritiva."],
+["Método","Quantos artigos compõem a amostra final?","11",["24","6","1.168"],"Foram utilizados 11 artigos, escolhidos por critério de relevância."],
+["Método","Qual o recorte temporal dos artigos?","2021 a 2026",["2010 a 2020","2016 a 2021","2019 a 2024"],"Últimos cinco anos, para capturar publicações recentes."],
+["Método","Quais idiomas foram aceitos?","Português e inglês",["Apenas português","Português, inglês e espanhol","Apenas inglês"],"Critério de inclusão: artigos em português e inglês."],
+["Método","Qual conjunto de bases foi usado?","SciELO, LILACS, PubMed, MedLine, BVS e Google Acadêmico",["Scopus, Embase e Web of Science","Apenas PubMed e Cochrane","Apenas Google Acadêmico"],"Além de manuais da OMS, do Ministério da Saúde e da ANVISA."],
+["Método","O que foi feito após selecionar os artigos?","Fichamentos para destacar argumentos principais",["Meta-análise estatística","Aplicação de questionários a idosos","Avaliação clínica de pacientes"],"A discussão dialoga com as teorias extraídas dos fichamentos."],
+["Conceitos","Como o TCC define sarcopenia?","Perda progressiva e generalizada de força e massa muscular com queda do desempenho físico",["Perda isolada de gordura corporal","Inflamação aguda das articulações","Redução apenas da densidade óssea"],"Definição da Introdução (Rodrigues et al., 2023; Silva, 2021)."],
+["Conceitos","Qual a diferença entre senescência e senilidade?","Senescência é fisiológica; senilidade é patológica",["Senescência é patológica; senilidade é fisiológica","São sinônimos","Senescência só ocorre após 80 anos"],"Distinção feita na Introdução (Rodrigues; Souza)."],
+["Conceitos","Como são classificados os idosos quanto à vulnerabilidade?","Robustos, pré-frágeis e frágeis",["Ativos, moderados e sedentários","Leves, médios e graves","Independentes e dependentes"],"Souza (2021), na discussão da síndrome da fragilidade."],
+["Conceitos","O que é obesidade sarcopênica?","Perda de massa muscular com gordura aumentada: peso normal, mas fraqueza acentuada",["Obesidade sem perda de força","Ganho de massa muscular com obesidade","Perda de gordura com fraqueza"],"Rodrigues et al. (2023): avaliar só o peso pode mascarar déficits."],
+["Epidemiologia","Perda média anual de massa e força musculares em idosos?","1–2% de massa e 1,5–5% de força",["10% de massa e 10% de força","0,1% de massa e 0,5% de força","5–10% de massa e 1% de força"],"Pontes (2022)."],
+["Epidemiologia","Prevalência em idosos da comunidade (critérios EWGSOP)?","1–29%",["14–33%","Cerca de 10%","Cerca de 17%"],"14–33% é ILPI; ~10% é hospitalizados; ~17% é Brasil."],
+["Epidemiologia","Prevalência em ILPIs?","14–33%",["1–29%","Cerca de 10%","2,4%"],"Pontes (2022)."],
+["Epidemiologia","Prevalência estimada em idosos hospitalizados?","Cerca de 10%",["Cerca de 33%","Cerca de 50%","Cerca de 2%"],"Pontes (2022)."],
+["Epidemiologia","Prevalência no Brasil citada por Pontes (2022)?","Em torno de 17%",["Em torno de 2,4%","Em torno de 65%","Em torno de 75%"],"Pontes compara populações e conclui que o fenômeno é complexo."],
+["Epidemiologia","Estudo de São Paulo com 1.168 idosos: prevalência?","4,3% em mulheres e 5,5% em homens",["5,5% em mulheres e 4,3% em homens","12,7% nos dois sexos","2,4% nos dois sexos"],"Citado com Rodrigues et al. (2023)."],
+["Epidemiologia","Qual a prevalência encontrada no Rio Grande do Sul?","2,4%",["17%","12,7%","65%"],"Idosas urbanas mais afetadas (Ataides, Neto Filho; Santos, 2022)."],
+["Resultados","No estudo de Lordani (2025), qual porcentagem dos 24 estudos associou sarcopenia a menor equilíbrio?","75%",["24%","65%","12,7%"],"“75% demonstraram associação significativa”."],
+["Resultados","Qual porcentagem dos idosos frágeis era sarcopênica na APS?","65,0%",["75%","12,7%","17%"],"Carvalho et al. (2022) e Santanello (2021)."],
+["Resultados","Que achados marcaram os frágeis sarcopênicos na APS?","Redução da circunferência da panturrilha e lentidão na marcha",["Aumento da gordura visceral e tosse","Perda de audição e visão","Aumento de força de preensão"],"Ambos aparecem na discussão."],
+["Resultados","Qual a prevalência de sarcopenia em idosos comunitários no estudo de Chagas et al. (2022)?","12,7%",["4,3%","65,0%","2,4%"],"E a sarcopenia piora a qualidade de vida relacionada à saúde."],
+["Resultados","Quais domínios de qualidade de vida são prejudicados (Chagas)?","Funcionamento físico, estado geral de saúde, função social e dor corporal",["Apenas sono e apetite","Apenas memória e atenção","Apenas renda e moradia"],"Associação inversa e independente."],
+["Figuras","Na Figura 1, o que compõe a causa primária relacionada à idade?","Hormônios sexuais, apoptose e disfunção mitocondrial",["Corticosteroide, GH e IGF-1","Imobilidade e inatividade","Lesão no neurônio motor"],"Corticosteroide, GH, IGF-1 são as causas endócrinas."],
+["Figuras","Quais fatores a Figura 2 aponta como ligados à perda de massa e força?","Hormonais, nutricionais, metabólicos e imunológicos",["Apenas genéticos","Apenas psicológicos","Apenas ambientais"],"Rodrigues et al. (2023)."],
+["Figuras","O que a Figura 2 mostra como desfecho final da sarcopenia?","Incapacidade e perda de independência",["Aumento de massa magra","Melhora do equilíbrio","Redução da fragilidade"],"Via fraqueza e imobilidade."],
+["Intervenção","Quais exercícios resistidos são citados (Silva, Rodrigues Júnior, 2021)?","Sentar e levantar da cadeira, agachamentos adaptados e faixas elásticas",["Corrida de 10 km e natação","Supino com barra e remada","Pilates de solo exclusivamente"],"Intervenções com eficácia expressiva na recuperação da autonomia."],
+["Intervenção","Quais exercícios de equilíbrio são citados (Oliveira, Vieira)?","Caminhada no calcanhar e na ponta dos pés e apoio em uma perna só",["Salto em profundidade","Esteira em alta velocidade","Alongamento passivo"],"Fortalecem MMII e melhoram equilíbrio e estabilidade."],
+["Intervenção","Qual variação NÃO aparece na lista de agachamentos do TCC?","Agachamento com salto pliométrico",["Agachamento sumo","Agachamento búlgaro","Agachamento taça"],"A lista inclui livre, frontal, sumo, búlgaro, taça, avanços, passadas e zercher."],
+["Intervenção","Por que a creatina exige cautela em idosos?","Idosos polimedicados: custos, riscos renais e patologias associadas",["Porque é proibida por lei","Porque reduz a massa muscular","Porque só funciona em jovens"],"Oliveira et al. (2021): prescrição não deve ser automatizada."],
+["Intervenção","Por que a nutrição é pré-requisito para o ganho funcional?","Ingestão inadequada de proteínas e energia compromete a resposta ao estímulo físico",["Porque dispensa o exercício","Porque substitui o fisioterapeuta","Porque só importa para obesos"],"Vertente geriátrica citada na discussão."],
+["Intervenção","Além da força, o que pesa nas quedas?","Deficiência visual, polifarmácia, distúrbios neurológicos e barreiras arquitetônicas",["Apenas idade cronológica","Apenas peso corporal","Apenas sexo"],"A matriz é multifatorial."],
+["Prática","Quem destaca a importância da abordagem multidisciplinar na fisioterapia geriátrica?","Nieman et al. (2021)",["Pontes (2022)","Chagas et al. (2022)","Lordani (2025)"],"Fisioterapeutas, médicos, enfermeiros e nutricionistas."],
+["Prática","Que benefício de saúde mental é citado para força e equilíbrio?","Redução de sintomas de depressão e ansiedade",["Cura da insônia","Aumento da memória de longo prazo","Eliminação do estresse"],"Santa-ana-tellez et al. (2021)."],
+["Conclusão","Qual a mensagem central das considerações finais?","Prevenir e enfrentar a sarcopenia exige cuidados contínuos e individualizados",["Só medicamentos resolvem","A perda funcional é inevitável","Basta aumentar a ingestão de creatina"],"Atividade física, orientação nutricional e acompanhamento funcional."],
+["Conclusão","Qual limitação os autores declaram?","Número restrito de estudos reunidos",["Falta de apoio da instituição","Ausência de bases em inglês","Idosos recusaram participar"],"Pesquisas futuras podem ampliar a análise e comparar estratégias."]
+];
+
+/* ===== Banca: [cat, risco 0/1/2, pergunta, o que o avaliador quer ver, resposta sugerida] ===== */
+var B=[
+["Tema",0,"Por que vocês escolheram a sarcopenia como tema?","Justificativa e relevância.","A população idosa cresce de forma expressiva no mundo e isso exige entender as alterações do envelhecimento. A sarcopenia compromete autonomia, atividades diárias e aumenta o risco de quedas (Introdução, p. 2–3). Como a identificação precoce e a intervenção podem preservar a independência, o tema é central para a Fisioterapia."],
+["Tema",0,"Qual o objetivo do trabalho?","Clareza do objetivo.","Realizar revisão de literatura para ampliar o conhecimento da população sobre a sarcopenia, considerando a importância do treinamento de força e equilíbrio na prevenção e na preservação da independência funcional em idosos."],
+["Tema",1,"Qual é a pergunta de pesquisa do TCC?","Se o problema está bem formulado.","O texto não traz uma pergunta explícita, e vale admitir isso. Formulação coerente com o objetivo: o que a literatura recente mostra sobre treinamento de força e equilíbrio na prevenção da sarcopenia e na preservação da independência de idosos? A resposta do trabalho: a perda não é inevitável e exige intervenção individualizada e multidisciplinar."],
+["Tema",0,"Qual a relevância do tema para a Fisioterapia?","Papel profissional.","O fisioterapeuta faz avaliação funcional, identifica limitações, prescreve exercício resistido de forma planejada, avalia risco de quedas, treina equilíbrio e educa o idoso para manter rotina segura (p. 3, 4, 12–13)."],
+["Tema",1,"O título fala em “perdas recorrentes dos efeitos deletérios”. O que são esses efeitos?","Domínio do vocabulário do próprio título.","A seção 2 descreve a queda da capacidade para tarefas básicas (estender roupa, carregar caixa, escovar dentes, lavar cabelo), a perda de massa muscular, de força e de equilíbrio e a redução da qualidade de vida. O resumo resume a ideia: o declínio é frequente, mas não inevitável. Convém explicar com suas palavras o que “recorrentes” significa no título."],
+["Método",0,"Como foi feita a seleção dos artigos?","Transparência metodológica.","Pesquisa exploratória em SciELO, LILACS, PubMed, MedLine, BVS e Google Acadêmico, mais manuais de OMS, Ministério da Saúde e ANVISA, em junho de 2026, com os descritores “sarcopenia em idosos”, “treinamento de força para idosos”, “exercício físico” e “sarcopenia e fisioterapia geriátrica”. Ficaram 11 artigos, escolhidos por relevância."],
+["Método",0,"Quais foram os critérios de inclusão e exclusão?","Rigor da seleção.","Inclusão: artigos na íntegra, 2021–2026, em português e inglês, sobre treinamento de força e equilíbrio na prevenção da sarcopenia e na independência funcional. Exclusão: artigos sem texto completo e estudos anteriores a 2021 que não fossem de periódicos acadêmicos como SciELO e LILACS."],
+["Método",1,"Por que fazer revisão de literatura e não pesquisa de campo?","Justificativa da escolha metodológica.","O texto não justifica essa escolha de forma explícita. Argumento defensável dentro do trabalho: a revisão reúne evidências de contextos diferentes (comunidade, ILPI, hospital, APS) e permite dialogar entre autores. Admita que não há dados primários, o que é um limite."],
+["Método",1,"O que significa abordagem qualitativa descritiva?","Entendimento do método declarado.","O TCC não define o termo. Na prática do trabalho: descrevem-se e discutem-se as teorias extraídas dos 11 artigos, em diálogo entre as evidências, sem produzir dados numéricos novos. Os números que aparecem vêm dos estudos revisados."],
+["Método",2,"Onze artigos bastam? Isso é uma revisão sistemática?","Reconhecer o alcance do desenho.","Os próprios autores declaram a limitação: número restrito de estudos. A seleção foi por critério de relevância e o texto não apresenta fluxograma de seleção, o que o afasta de uma revisão sistemática. Posicione o trabalho como revisão narrativa de caráter exploratório e proponha ampliar a amostra em pesquisas futuras."],
+["Método",2,"Houve avaliação da qualidade dos estudos ou do risco de viés?","Pensamento crítico.","O TCC não descreve essa etapa: os fichamentos serviram para destacar argumentos considerados mais importantes. Reconheça como limitação e cite como melhoria futura, sem afirmar que a qualidade foi avaliada."],
+["Método",2,"A busca foi em junho de 2026, mas há referências com acesso em julho e outubro de 2026. Como explicam?","Coerência de datas.","É uma incongruência verificável no arquivo: Souza consta com acesso em 06 jul. 2026 e Pontes em 20 out. 2026, depois do período de busca. Prepare uma explicação honesta (por exemplo, nova consulta para conferir a referência) e, se ainda houver chance antes da entrega, ajuste as datas para ficarem coerentes."],
+["Conceitos",0,"O que é sarcopenia?","Definição precisa.","Perda progressiva e generalizada de força e massa do músculo esquelético, com redução do desempenho físico. Está relacionada a deficiência física, baixa qualidade de vida e morte (p. 3 e 5)."],
+["Conceitos",0,"A sarcopenia é uma consequência inevitável do envelhecimento?","Tese central.","Não. Embora esteja frequentemente ligada ao envelhecimento, também depende de estilo de vida, doenças crônicas, estado nutricional e condições socioeconômicas (Santanello et al., 2021). O declínio é frequente, não inevitável."],
+["Conceitos",0,"Qual a diferença entre senescência e senilidade?","Terminologia geriátrica.","Senescência: alterações fisiológicas próprias do envelhecimento. Senilidade: alterações patológicas que podem surgir ao longo do processo e prejudicar a funcionalidade."],
+["Conceitos",0,"Qual a diferença e a relação entre sarcopenia e fragilidade?","Distinguir conceitos.","São condições distintas que podem coexistir. A fragilidade é um estado de maior vulnerabilidade por redução das reservas fisiológicas (robusto, pré-frágil, frágil). Na APS, 65,0% dos idosos frágeis eram sarcopênicos (Carvalho et al., 2022; Santanello, 2021)."],
+["Conceitos",0,"O que é obesidade sarcopênica e por que ela importa na avaliação?","Aplicação clínica.","Perda de massa muscular acompanhada de gordura aumentada: o peso pode parecer normal, mas há fraqueza acentuada. Por isso avaliar só peso ou aparência pode mascarar déficits graves de força e capacidade funcional (Rodrigues et al., 2023)."],
+["Conceitos",0,"Quais são as causas e fatores associados?","Fisiopatologia (Figuras 1 e 2).","Fig. 1: causas endócrinas (corticosteroide, GH, IGF-1, tireoide, resistência insulínica), primária ligada à idade (hormônios sexuais, apoptose, disfunção mitocondrial), desuso, desnutrição e má absorção, caquexia, doenças neurodegenerativas. Fig. 2: fatores hormonais, nutricionais, metabólicos e imunológicos reduzem unidades motoras, massa e força."],
+["Conceitos",2,"Como a sarcopenia é diagnosticada? Que critérios vocês adotam?","Lacuna comum em bancas.","O TCC não detalha critérios diagnósticos. Menciona que a prevalência citada por Pontes usa critérios EWGSOP, que na APS os frágeis sarcopênicos tinham panturrilha reduzida e marcha lenta, e que Rodrigues et al. destacam a complexidade diagnóstica. Admita que o foco foi a intervenção e que aprofundar o diagnóstico seria um passo futuro."],
+["Conceitos",2,"O texto fala em “dinapenia”. O que é?","Termo usado sem definição.","O termo aparece na discussão (Carvalho; Oliveira et al.; Souza) ligado à preservação da força dos membros inferiores, mas o TCC não o define. Responda dentro disso: o treino de força busca atenuar essa perda de força, e reconheça que a definição formal não consta no trabalho."],
+["Resultados",1,"Por que a prevalência varia tanto (1–29% na comunidade)?","Interpretação dos dados.","Pontes (2022) mostra variação por contexto de cuidado: comunidade, ILPI e hospital. Rodrigues et al. (2023) apontam a complexidade diagnóstica e que idade e sedentarismo sozinhos não definem quem desenvolve. Os autores concluem que é um fenômeno complexo, que exige análise dos fatores que influenciam surgimento, progressão e diagnóstico."],
+["Resultados",2,"Os números do Brasil (17%), de São Paulo (4,3% e 5,5%), do Rio Grande do Sul (2,4%) e de Chagas (12,7%) são muito diferentes. Vocês compararam essas amostras?","Cuidado com comparação direta.","O TCC apresenta os números sem detalhar população, idade, local ou critério de cada estudo, então não permite comparação direta. Explique que os valores refletem contextos diferentes e que ruralidade e atividade física são citadas como fatores (idosas rurais, mais ativas, com menos chance)."],
+["Resultados",0,"Qual a relação entre sarcopenia e equilíbrio/quedas?","Achado-chave.","Lordani (2025): entre 24 estudos, 75% mostraram associação significativa entre sarcopenia e redução do equilíbrio. Perda de massa e força pode gerar instabilidade postural e aumentar o risco de quedas, o que pede prevenção e intervenção específicas."],
+["Resultados",1,"Então a queda se explica pela sarcopenia?","Visão multifatorial.","Não só. A discussão ressalta que deficiência visual, polifarmácia, distúrbios neurológicos e barreiras arquitetônicas no domicílio têm peso sinérgico ou até maior. O desfecho depende de uma matriz multifatorial, não só do tecido muscular."],
+["Resultados",0,"Que impacto a sarcopenia tem na qualidade de vida?","Consequências.","Chagas et al. (2022): presente em 12,7% dos idosos comunitários, associa-se de forma inversa e independente ao funcionamento físico e ao estado geral de saúde, prejudica a função social e acentua a dor corporal."],
+["Resultados",1,"Onde a literatura revisada diverge?","Análise crítica.","(1) Intervenção: parte dos estudos centra no treino resistido; a visão predominante é multimodal. (2) Nutrição: proteína e energia como pré-requisito versus cautela com creatina. (3) Exercício supervisionado como solução única versus abordagem multidimensional (exercício individualizado, nutrição, comorbidades e adaptação ambiental)."],
+["Clínica",0,"Quais exercícios de força e de equilíbrio o trabalho cita?","Aplicação prática.","Força: sentar e levantar da cadeira, agachamentos adaptados, faixas elásticas e variações de agachamento (livre, frontal, sumo, búlgaro, taça, avanços, passadas, zercher, bola de estabilidade). Equilíbrio: caminhada no calcanhar e na ponta dos pés e apoio em uma perna só."],
+["Clínica",2,"Que protocolo vocês prescreveriam (séries, repetições, carga, frequência)?","Limite do trabalho.","O TCC não traz protocolo com parâmetros de carga, séries ou frequência. O que ele sustenta: prescrição individualizada, considerando condições de saúde, limitações e objetivos, com acompanhamento profissional. Evite inventar números; diga que o protocolo exige avaliação do paciente."],
+["Clínica",2,"O resumo cita torque muscular, dupla tarefa e sistema vestibular. Onde isso é discutido?","Coerência resumo × corpo.","O corpo do texto trata de força, equilíbrio, quedas e estabilidade, mas não desenvolve dupla tarefa nem sistema vestibular. Reconheça a lacuna e ligue o conceito ao que existe no texto (exercícios de equilíbrio e estabilidade) sem atribuir à literatura revisada dados que o trabalho não mostra."],
+["Clínica",2,"O resumo diz que os programas são “altamente eficazes”. Em que dados isso se apoia?","Força das afirmações.","No corpo do texto: eficácia expressiva na recuperação da autonomia (Silva; Rodrigues Júnior, 2021) e redução significativa de quedas em programas de força e equilíbrio “conforme diversos estudos” (Rodrigues et al., 2023). Como a revisão é narrativa e não apresenta tamanhos de efeito, modere a linguagem ao responder."],
+["Clínica",1,"Vocês recomendariam creatina para idosos?","Postura ética e crítica.","Não de forma automática. A literatura revisada aponta benefícios metabólicos e hipertróficos, mas alerta que a prescrição não deve ser automatizada em idosos polimedicados: avaliar custos, riscos renais e patologias associadas. A suplementação é complementar e depende de avaliação multiprofissional."],
+["Clínica",0,"Qual o papel da nutrição na abordagem da sarcopenia?","Interdisciplinaridade.","Ingestão inadequada de proteína e energia compromete a resposta ao exercício, e a terapia nutricional é vista como pré-requisito para ganho funcional. Um dos primeiros passos é garantir nutrição correta e suficiente (Rodrigues et al., 2023)."],
+["Clínica",0,"Por que a abordagem deve ser multidisciplinar?","Visão integral.","Nieman et al. (2021): fisioterapeutas, médicos, enfermeiros e nutricionistas elaboram planos integrados para necessidades físicas, emocionais e sociais, promovendo envelhecimento ativo e saudável."],
+["Clínica",1,"Como adaptar o programa a um idoso polimedicado ou com comorbidades?","Individualização.","O programa deve considerar condições de saúde, limitações e objetivos de cada pessoa, com acompanhamento profissional quando necessário. O trabalho cita o controle de comorbidades como parte da visão integrativa, mas não detalha condutas específicas por doença."],
+["Clínica",1,"Cabe ao fisioterapeuta a adaptação ambiental citada na discussão?","Escopo profissional.","A adaptação ambiental aparece na visão integrativa como parte do conjunto de ações que sustenta a independência (junto de atividade física, nutrição e controle de comorbidades). O TCC não detalha como executá-la; indique que o ideal é atuar com a equipe multidisciplinar."],
+["Clínica",0,"Qual o papel da educação do idoso?","Prática centrada na pessoa.","Orientar, motivar e capacitar o idoso a manter rotina de exercícios segura e eficaz, promovendo empoderamento e envelhecimento mais saudável (Rodrigues et al., 2023; Santa-ana-tellez et al., 2021)."],
+["Crítica",0,"Quais as limitações do trabalho?","Honestidade científica.","A declarada: número restrito de estudos. Complementos coerentes com o texto: não há dados primários, não há descrição de avaliação de qualidade e os números de prevalência vêm de contextos distintos."],
+["Crítica",0,"O que pesquisas futuras poderiam fazer?","Perspectiva.","Ampliar a análise com mais estudos e aprofundar a comparação entre diferentes estratégias de intervenção, como proposto nas considerações finais."],
+["Crítica",0,"O que o trabalho acrescenta?","Contribuição.","Reúne em um só texto a relação entre sarcopenia, fragilidade, equilíbrio e qualidade de vida e mostra que a resposta tem várias frentes: exercício de força e equilíbrio, nutrição, equipe multidisciplinar e individualização."],
+["Crítica",1,"Se pudessem refazer, o que mudariam?","Autocrítica construtiva.","Ampliar o número de estudos, descrever melhor o processo de seleção e a avaliação de qualidade, e padronizar as referências. Todos os pontos são coerentes com a limitação já declarada."],
+["Conclusão",0,"Qual a sua conclusão em uma frase?","Síntese.","Prevenir e enfrentar a sarcopenia exige cuidados contínuos e individualizados: incentivar atividade física, oferecer orientação nutricional e acompanhar as mudanças funcionais para preservar independência e qualidade de vida."],
+["Referências",2,"Há citações no texto sem referência correspondente?","Rigor nas citações.","Pelo arquivo: Ataides, Neto Filho; Santos (2022) e Nieman et al. (2021) são citados no texto e não aparecem na lista de referências. “Santa-ana-tellez et al. (2021)” aparece no texto, enquanto a lista traz Santanello et al. (2021). Verifique essas correspondências antes da apresentação."],
+["Referências",2,"Há inconsistências de ano ou formatação nas citações?","Detalhes que bancas notam.","No arquivo: Oliveira e Vieira aparece como 2021 e como 2022; Carvalho et al. e Chagas aparecem com ano 2022 e “Acta Paul Enferm 34”; acesso de Carvalho consta como 29 maio 2024. Saiba qual versão é a correta e corrija se ainda possível."],
+["Referências",2,"Rodrigues et al. (2023) estuda população rural do Ceará; por que é citado para o dado de São Paulo?","Fonte × dado.","Pelo arquivo, a referência de Rodrigues et al. trata de população rural do Ceará, enquanto o texto atribui a ele o estudo com 1.168 idosos de São Paulo. Confira na fonte original de onde veio o dado e esteja pronto para explicar se foi citação de segunda mão."],
+["Referências",2,"As fontes sustentam as afirmações a que foram associadas?","Aderência fonte × afirmação.","Confira dois casos no arquivo: Souza (2021) tem título sobre tratamento medicamentoso da sarcopenia, mas é citado para senescência e fragilidade; Silva e Rodrigues Júnior (2021) tem título sobre creatina, mas é citado também para a definição de sarcopenia e para exercícios resistidos. Releia esses artigos para confirmar o que dizem."]
+];
+var CATS=["Todas","Tema","Método","Conceitos","Resultados","Clínica","Crítica","Conclusão","Referências"];
+var RISKTXT=["Tranquila","Atenção","Ponto frágil"];
+
+/* ===== UI ===== */
+var TABS=[["home","🏠","Início"],["study","📖","Estudo"],["map","🧠","Mapa"],["gloss","🔤","Glossário"],["cards","🃏","Cards"],["quiz","⚡","Quiz"],["banca","🎓","Banca"]];
+var cur="home";
+function nav(){ $("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(cur===t[0]?"on":"")+'" aria-label="'+t[2]+'"><span>'+t[1]+'</span>'+t[2]+'</button>';}).join("");
+ Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){go(b.getAttribute("data-t"));};});}
+function stats(){var n=Object.keys(S.done).length;$("sXp").textContent="⭐ "+S.xp+" XP";$("sStreak").textContent="🔥 "+S.streak+" dia"+(S.streak===1?"":"s");$("sDone").textContent="✅ "+n+"/"+Q.length+" questões";}
+function go(t){cur=t;nav();stats();window.scrollTo(0,0);({home:home,study:study,map:map,gloss:gloss,cards:cards,quiz:quizHome,banca:banca})[t]();}
+
+function home(){
+ var dn=Object.keys(S.done).length,bn=Object.keys(S.banca).filter(function(k){return S.banca[k]===1;}).length;
+ var pq=Math.round(dn/Q.length*100),pb=Math.round(bn/B.length*100);
+ var risky=B.filter(function(b){return b[1]===2;}).length;
+ $("app").innerHTML='<div class="card"><h2>Bem-vindo ao seu diário de estudo</h2><p class="mut">Tudo aqui vem exclusivamente do PDF do TCC. Estude o resumo, treine com quiz e cards e ensaie a banca.</p>'+
+ '<h3>Quiz</h3><div class="bar"><i style="width:'+pq+'%"></i></div><div class="mut">'+dn+' de '+Q.length+' questões acertadas ('+pq+'%)</div>'+
+ '<h3 style="margin-top:10px">Banca</h3><div class="bar"><i style="width:'+pb+'%"></i></div><div class="mut">'+bn+' de '+B.length+' perguntas dominadas ('+pb+'%)</div>'+
+ '<div class="row"><button class="btn" id="hq">⚡ Sessão do dia</button><button class="btn alt" id="hb">🎓 Sabatina da banca</button></div></div>'+
+ '<div class="card"><h3>Números para memorizar</h3><ul class="t"><li><b>11</b> artigos · 2021–2026 · 6 bases</li><li><b>1–2%</b> massa e <b>1,5–5%</b> força por ano</li><li><b>1–29%</b> comunidade · <b>14–33%</b> ILPI · <b>~10%</b> hospital · <b>~17%</b> Brasil</li><li><b>75%</b> de 24 estudos (equilíbrio) · <b>65,0%</b> frágeis sarcopênicos · <b>12,7%</b> Chagas</li><li>SP <b>4,3%</b> (M) e <b>5,5%</b> (H) em 1.168 idosos · RS <b>2,4%</b></li></ul></div>'+
+ '<div class="card"><h3>Roteiro de 5 a 6 minutos</h3>'+ROTEIRO.map(function(r){return '<p style="margin:6px 0"><b>'+r[0]+'</b> · '+esc(r[1])+'</p>';}).join("")+'<p class="mut">Sugestão de organização, montada a partir da estrutura do TCC. Ajuste ao tempo da sua banca.</p></div>'+
+ '<div class="card"><h3>Antes de apresentar</h3><div class="callout">A aba Banca marca <b>'+risky+' perguntas como ponto frágil</b>: pontos que o próprio PDF deixa abertos (datas, referências, lacunas entre resumo e corpo). Vale revisar com a orientadora.</div></div>';
+ $("hq").onclick=function(){startQuiz(false);};$("hb").onclick=function(){go("banca");setTimeout(function(){startSab();},0);};
+}
+
+function study(){
+ $("app").innerHTML='<div class="card"><h2>Resumo guiado do TCC</h2><p class="mut">Toque numa seção. A página indica onde está no trabalho.</p></div><div class="card">'+ESTUDO.map(function(s,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(s.t)+' <span class="pg">('+esc(s.pg)+')</span></summary><ul class="t">'+s.b.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></details>';}).join("")+'</div>';
+}
+function map(){
+ $("app").innerHTML='<div class="card"><h2>Mapa mental</h2><p class="mut">Os oito ramos do trabalho, de cima para baixo.</p></div><div class="card tree">'+MAPA.map(function(m){return '<details><summary>'+esc(m.t)+'</summary><ul class="t">'+m.c.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></details>';}).join("")+'</div>';
+}
+function gloss(){
+ $("app").innerHTML='<div class="card"><h2>Glossário</h2><p class="mut">Definições conforme o uso no TCC. Quando o trabalho não define o termo, isso está dito.</p></div><input type="search" id="gq" placeholder="Buscar termo..."><div id="gl"></div>';
+ function draw(){var q=$("gq").value.toLowerCase();var r=GLOS.filter(function(g){return (g[0]+" "+g[1]).toLowerCase().indexOf(q)>-1;});$("gl").innerHTML=r.length?r.map(function(g){return '<div class="card"><h3>'+esc(g[0])+'</h3><div>'+esc(g[1])+'</div></div>';}).join(""):'<div class="card mut">Nada encontrado.</div>';}
+ $("gq").oninput=draw;draw();
+}
+
+/* Flashcards (Leitner simples) */
+function cards(){
+ var order=CARDS.map(function(c,i){return i;}).sort(function(a,b){return (S.fc[a]||0)-(S.fc[b]||0)||Math.random()-.5;});
+ var i=0,shown=false;
+ function draw(){var k=order[i];var known=Object.keys(S.fc).filter(function(x){return S.fc[x]>=2;}).length;
+  $("app").innerHTML='<div class="card"><h2>Flashcards</h2><p class="mut">Cartão '+(i+1)+' de '+CARDS.length+' · '+known+' dominados</p></div><div class="card flip" id="fl">'+(shown?'<div>'+esc(CARDS[k][1])+'</div><small>Você sabia?</small>':'<div><b>'+esc(CARDS[k][0])+'</b></div><small>Toque para ver a resposta</small>')+'</div>'+(shown?'<div class="row"><button class="btn bad" id="no">Revisar</button><button class="btn ok" id="yes">Sabia</button></div>':'');
+  $("fl").onclick=function(){if(!shown){shown=true;draw();}};
+  if(shown){$("yes").onclick=function(){S.fc[k]=Math.min(2,(S.fc[k]||0)+1);S.xp+=2;touch();save();stats();next();};$("no").onclick=function(){S.fc[k]=0;touch();save();next();};}}
+ function next(){shown=false;i++;if(i>=order.length){$("app").innerHTML='<div class="card"><h2>Rodada concluída 🎉</h2><p>Os cartões que você errou voltam primeiro na próxima rodada.</p><div class="row"><button class="btn" id="again">Nova rodada</button></div></div>';$("again").onclick=cards;}else draw();}
+ draw();
+}
+
+/* Quiz */
+function quizHome(){
+ var dn=Object.keys(S.done).length;
+ $("app").innerHTML='<div class="card"><h2>Quiz</h2><p class="mut">'+Q.length+' questões em 8 temas. Os erros voltam primeiro nas próximas sessões.</p><div class="mut">Acertos totais: '+S.hits+' de '+S.answered+' respondidas · Melhor sessão: '+S.best+'/10</div><div class="row"><button class="btn" id="q1">⚡ Sessão de 10</button><button class="btn alt" id="q2"'+(S.wrong.length?'':' disabled')+'>🔁 Revisar erros ('+S.wrong.length+')</button><button class="btn alt" id="q3">📋 Simulado completo</button></div></div>';
+ $("q1").onclick=function(){startQuiz(false);};$("q2").onclick=function(){startQuiz(true);};$("q3").onclick=function(){runQuiz(shuffle(Q.map(function(q,i){return i;})),"Simulado");};
+}
+function startQuiz(onlyWrong){
+ var ids;
+ if(onlyWrong){ids=shuffle(S.wrong).slice(0,10);}
+ else{var w=shuffle(S.wrong).slice(0,4);var rest=shuffle(Q.map(function(q,i){return i;}).filter(function(i){return !S.done[i]&&w.indexOf(i)<0;}));if(rest.length<10)rest=rest.concat(shuffle(Q.map(function(q,i){return i;}).filter(function(i){return S.done[i]&&w.indexOf(i)<0;})));ids=w.concat(rest).slice(0,10);}
+ if(!ids.length){quizHome();return;}
+ cur="quiz";nav();runQuiz(ids,"Sessão");
+}
+function runQuiz(ids,label){
+ var n=0,hits=0;
+ function show(){var qi=ids[n],q=Q[qi];var opts=shuffle([q[2]].concat(q[3]));
+  $("app").innerHTML='<div class="card"><div class="mut">'+label+' · '+(n+1)+'/'+ids.length+' · '+esc(q[0])+'</div><div class="bar"><i style="width:'+(n/ids.length*100)+'%"></i></div><h3 style="font-size:17px;margin-top:8px">'+esc(q[1])+'</h3><div id="op">'+opts.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>';}).join("")+'</div><div id="fb"></div></div>';
+  Array.prototype.forEach.call($("op").querySelectorAll(".opt"),function(b){b.onclick=function(){
+   var ok=opts[+b.getAttribute("data-i")]===q[2];
+   Array.prototype.forEach.call($("op").querySelectorAll(".opt"),function(x){x.disabled=true;if(opts[+x.getAttribute("data-i")]===q[2])x.classList.add("right");});
+   if(!ok)b.classList.add("wrong");
+   S.answered++;touch();
+   if(ok){hits++;S.hits++;S.xp+=10;S.done[qi]=1;S.wrong=S.wrong.filter(function(x){return x!==qi;});}
+   else if(S.wrong.indexOf(qi)<0)S.wrong.push(qi);
+   save();stats();
+   $("fb").innerHTML='<div class="fb"><b>'+(ok?"Certo! +10 XP":"Não foi dessa vez.")+'</b> '+esc(q[4])+'</div><div class="row"><button class="btn" id="nx">'+(n+1<ids.length?"Próxima":"Ver resultado")+'</button></div>';
+   $("nx").onclick=function(){n++;if(n<ids.length)show();else end();};};});}
+ function end(){if(label==="Sessão"&&hits>S.best){S.best=hits;save();}
+  $("app").innerHTML='<div class="card"><h2>'+(hits/ids.length>=.8?"Mandou bem! 🎉":"Boa rodada 💪")+'</h2><p>Você acertou <b>'+hits+' de '+ids.length+'</b>.</p><div class="row"><button class="btn" id="a1">Outra sessão</button><button class="btn alt" id="a2">Voltar</button></div></div>';
+  $("a1").onclick=function(){startQuiz(false);};$("a2").onclick=function(){go("quiz");};}
+ show();
+}
+
+/* Banca */
+var bfilter="Todas";
+function banca(){
+ var list=B.map(function(b,i){return {b:b,i:i};}).filter(function(x){return bfilter==="Todas"||x.b[0]===bfilter;});
+ var ok=Object.keys(S.banca).filter(function(k){return S.banca[k]===1;}).length;
+ $("app").innerHTML='<div class="card"><h2>🎓 Perguntas da banca</h2><p class="mut">Perguntas que um avaliador poderia fazer com base só neste TCC. Cada resposta sugerida usa apenas o conteúdo do PDF. Onde o trabalho não cobre o ponto, a resposta diz isso e orienta como lidar.</p><div class="mut">'+ok+' de '+B.length+' dominadas</div><div class="row"><button class="btn" id="sab">🎤 Sabatina (uma pergunta por vez)</button></div></div>'+
+ '<div class="chips">'+CATS.map(function(c){return '<button class="chip'+(c===bfilter?" on":"")+'" data-c="'+c+'">'+c+'</button>';}).join("")+'</div>'+
+ '<div class="card">'+list.map(function(x){var b=x.b;return '<details><summary><span class="tag t'+b[1]+'">'+RISKTXT[b[1]]+'</span>'+(S.banca[x.i]===1?'✅ ':'')+esc(b[2])+'</summary><p class="mut" style="margin:8px 0 4px"><b>O avaliador quer ver:</b> '+esc(b[3])+'</p><div class="fb">'+esc(b[4])+'</div><div class="row"><button class="btn ok" data-m="1" data-i="'+x.i+'">Dominei</button><button class="btn alt" data-m="0" data-i="'+x.i+'">Revisar depois</button></div></details>';}).join("")+'</div>';
+ Array.prototype.forEach.call($("app").querySelectorAll(".chip"),function(c){c.onclick=function(){bfilter=c.getAttribute("data-c");banca();};});
+ Array.prototype.forEach.call($("app").querySelectorAll("[data-m]"),function(b){b.onclick=function(){S.banca[b.getAttribute("data-i")]=+b.getAttribute("data-m");touch();save();var d=b.closest("details");var o=d.open;banca();};});
+ $("sab").onclick=startSab;
+}
+function startSab(){
+ var ids=shuffle(B.map(function(b,i){return i;}).filter(function(i){return S.banca[i]!==1;}));
+ if(!ids.length)ids=shuffle(B.map(function(b,i){return i;}));
+ var n=0;
+ function show(){var i=ids[n],b=B[i];var rev=false;
+  $("app").innerHTML='<div class="card"><div class="mut">Pergunta '+(n+1)+' de '+ids.length+' · '+esc(b[0])+' · <span class="tag t'+b[1]+'">'+RISKTXT[b[1]]+'</span></div><h2 style="margin-top:8px">“'+esc(b[2])+'”</h2><p class="mut">Responda em voz alta antes de revelar.</p><div id="ans"></div><div class="row" id="ctl"><button class="btn" id="rv">Revelar resposta sugerida</button><button class="btn alt" id="ex">Sair</button></div></div>';
+  $("ex").onclick=function(){banca();};
+  $("rv").onclick=function(){$("ans").innerHTML='<p class="mut"><b>O avaliador quer ver:</b> '+esc(b[3])+'</p><div class="fb">'+esc(b[4])+'</div>';$("ctl").innerHTML='<button class="btn ok" id="g">Respondi bem</button><button class="btn bad" id="r">Preciso revisar</button>';
+   $("g").onclick=function(){S.banca[i]=1;S.xp+=5;touch();save();stats();nx();};$("r").onclick=function(){S.banca[i]=0;touch();save();nx();};};}
+ function nx(){n++;if(n<ids.length)show();else{$("app").innerHTML='<div class="card"><h2>Sabatina concluída 🎓</h2><p>Revise as perguntas marcadas como “Preciso revisar” antes da apresentação.</p><div class="row"><button class="btn" id="bk">Ver lista</button></div></div>';$("bk").onclick=banca;}}
+ show();
+}
+
+touch();nav();stats();home();
+</script>
+</body>
+</html>
